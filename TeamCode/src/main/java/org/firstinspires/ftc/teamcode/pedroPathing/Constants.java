@@ -6,10 +6,15 @@ import com.pedropathing.follower.FollowerConstants;
 import com.pedropathing.ftc.FollowerBuilder;
 import com.pedropathing.ftc.drivetrains.CoaxialPod;
 import com.pedropathing.ftc.drivetrains.SwerveConstants;
+import com.pedropathing.ftc.localization.constants.PinpointConstants;
 import com.pedropathing.geometry.Pose;
 import com.pedropathing.paths.PathConstraints;
+import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
+import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 public class Constants {
 
@@ -20,7 +25,8 @@ public class Constants {
 
     // Starting values for steering PID
     private static final PIDFCoefficients POD_PID =
-            new PIDFCoefficients(0.3, 0, 0.005, 0);
+//            new PIDFCoefficients(0.3, 0, 0.005, 0);
+                new PIDFCoefficients(.08,0,0.005,0);
 
     public static FollowerConstants followerConstants = new FollowerConstants()
             // Need to update these after tuning
@@ -75,7 +81,7 @@ public class Constants {
                 "rightFrontEncoder",
                 POD_PID,
                 DcMotorSimple.Direction.FORWARD,
-                DcMotorSimple.Direction.FORWARD,
+                DcMotorSimple.Direction.REVERSE,
                 0.0,
                 new Pose(HALF_LENGTH, -HALF_WIDTH),
                 0.0,
@@ -91,8 +97,8 @@ public class Constants {
                 "leftBackServo",
                 "leftBackEncoder",
                 POD_PID,
-                DcMotorSimple.Direction.FORWARD,
-                DcMotorSimple.Direction.FORWARD,
+                DcMotorSimple.Direction.REVERSE,
+                DcMotorSimple.Direction.REVERSE,
                 0.0,
                 new Pose(-HALF_LENGTH, HALF_WIDTH),
                 0.0,
@@ -117,13 +123,18 @@ public class Constants {
                 false
         );
     }
-
+    public static PinpointConstants localizerConstants = new PinpointConstants()
+            .forwardPodY(2.25)              // TODO: inches, from robot center
+            .strafePodX(5.90)               // TODO: inches, from robot center
+            .distanceUnit(DistanceUnit.INCH)
+            .hardwareMapName("pinpoint")
+            .encoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD)
+            .forwardEncoderDirection(GoBildaPinpointDriver.EncoderDirection.FORWARD)
+            .strafeEncoderDirection(GoBildaPinpointDriver.EncoderDirection.FORWARD);
     public static Follower createFollower(HardwareMap hardwareMap) {
         return new FollowerBuilder(followerConstants, hardwareMap)
                 .pathConstraints(pathConstraints)
-
-                // Add Pinpoint localizer here once configured
-                // .pinpointLocalizer(localizerConstants)
+                .pinpointLocalizer(localizerConstants)
 
                 .swerveDrivetrain(
                         swerveConstants,
