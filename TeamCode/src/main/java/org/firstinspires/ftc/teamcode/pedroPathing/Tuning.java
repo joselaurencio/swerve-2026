@@ -7,6 +7,7 @@ import static org.firstinspires.ftc.teamcode.pedroPathing.Tuning.follower;
 import static org.firstinspires.ftc.teamcode.pedroPathing.Tuning.stopRobot;
 import static org.firstinspires.ftc.teamcode.pedroPathing.Tuning.telemetryM;
 
+
 import com.bylazar.configurables.PanelsConfigurables;
 import com.bylazar.configurables.annotations.Configurable;
 import com.bylazar.configurables.annotations.IgnoreConfigurable;
@@ -30,6 +31,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.util.ElapsedTime;
+import com.qualcomm.robotcore.hardware.PwmControl;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -98,11 +100,32 @@ public class Tuning extends SelectableOpMode {
             follower = Constants.createFollower(hardwareMap);
         }
 
+        // TEMPORARY TEST:
+        // Disable steering servo PWM after Pedro creates the drivetrain.
+        disableSwerveServoPWM();
+
         follower.setStartingPose(new Pose());
 
         poseHistory = follower.getPoseHistory();
 
         telemetryM = PanelsTelemetry.INSTANCE.getTelemetry();
+    }
+    private void disableSwerveServoPWM() {
+        String[] servoNames = {
+                "leftFrontServo",
+                "rightFrontServo",
+                "leftBackServo",
+                "rightBackServo"
+        };
+
+        for (String name : servoNames) {
+            try {
+                PwmControl servo = hardwareMap.get(PwmControl.class, name);
+                servo.setPwmDisable();
+            } catch (Exception e) {
+                telemetry.addData("PWM ERROR", name + ": " + e.getMessage());
+            }
+        }
     }
 
     @Override
@@ -1427,51 +1450,63 @@ class Circle extends OpMode {
  * @author Kabir Goyal
  */
 class AnalogMinMaxTuner extends OpMode {
-
-    // Only tuning the left-back pod
-    public String[] encoderNames = {"leftBackEncoder"};
+    //populate the below with your names for the servos and encoders
+    public String[] encoderNames = {"leftFrontEncoder", "rightFrontEncoder", "leftBackEncoder", "rightBackEncoder"};
     public AnalogInput[] encoders = new AnalogInput[encoderNames.length];
     public double[] minVoltages = new double[encoderNames.length];
     public double[] maxVoltages = new double[encoderNames.length];
 
-    public List<LynxModule> lynxModules;
+    public List<LynxModule> lynxModules; //js to improve loop times a bit yk
+
+    public void start() {
+    }
+
+    @Override
+    public void init_loop() {
+        telemetryM.debug("Press START. Then, Spin each pod slowly for 4 to 5 full rotations.\n" +
+                "The OpMode will keep track of the min and max voltages seen so far and print them to telemetry.");
+        telemetryM.update(telemetry);
+    }
 
     @Override
     public void init() {
         lynxModules = hardwareMap.getAll(LynxModule.class);
-
         for (LynxModule hub : lynxModules) {
             hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
         }
 
-        for (int i = 0; i < encoders.length; i++) {
+        for (int i = 0; i < encoders.length; i++)  {
             encoders[i] = hardwareMap.get(AnalogInput.class, encoderNames[i]);
-            minVoltages[i] = 5.0;
-            maxVoltages[i] = 0.0;
+            minVoltages[i] = 5; //bigger value than should ever be read
         }
-
-        telemetry.addLine("LEFT BACK ANALOG MIN/MAX TUNER");
-        telemetry.addLine("Press START, then slowly spin the LEFT BACK pod.");
-        telemetry.update();
     }
 
+    /**
+     * This runs the OpMode, updating the Follower as well as printing out the debug statements to
+     * the Telemetry, as well as the FTC Dashboard.
+     */
     @Override
     public void loop() {
         for (LynxModule hub : lynxModules) {
             hub.clearBulkCache();
         }
 
-        double currentVoltage = encoders[0].getVoltage();
+        telemetryM.debug("Spin each pod slowly for 4 to 5 full rotations.\n" +
+                "The OpMode will keep track of the min and max voltages seen so far and print them to telemetry.\n\n");
 
-        minVoltages[0] = Math.min(minVoltages[0], currentVoltage);
-        maxVoltages[0] = Math.max(maxVoltages[0], currentVoltage);
+        for (int i = 0; i < encoders.length; i++) {
+            double currentVoltage = encoders[i].getVoltage();
+            minVoltages[i] = Math.min(minVoltages[i], currentVoltage);
+            maxVoltages[i] = Math.max(maxVoltages[i], currentVoltage);
+            telemetryM.addData(encoderNames[i] + "min value:", minVoltages[i]);
+            telemetryM.addData(encoderNames[i] + "max value:", maxVoltages[i]);
+            telemetryM.addLine("");
+        }
 
-        telemetry.addData("CURRENT VOLTAGE", currentVoltage);
-        telemetry.addData("MIN VOLTAGE", minVoltages[0]);
-        telemetry.addData("MAX VOLTAGE", maxVoltages[0]);
-        telemetry.update();
+        telemetryM.update(telemetry);
     }
 }
+
 
 /**
  * This is the SwerveOffsetsTest
@@ -1518,7 +1553,7 @@ class SwerveOffsetsTest extends OpMode {
             debugStringEnabled = !debugStringEnabled;
         }
 
-        follower.setTeleOpDrive(0.25, 0, 0, true);
+        follower.setTeleOpDrive(0.9, 0, 0, true);
         follower.update();
 
         if (debugStringEnabled) {

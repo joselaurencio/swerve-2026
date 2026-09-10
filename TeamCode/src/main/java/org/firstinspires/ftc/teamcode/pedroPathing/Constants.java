@@ -65,8 +65,8 @@ public class Constants {
                 DcMotorSimple.Direction.FORWARD,
                 0.0, // offset
                 new Pose(HALF_LENGTH, HALF_WIDTH),
-                0.0,
-                3.3,
+                0.091,
+                3.13,
                 false
         );
     }
@@ -97,10 +97,10 @@ public class Constants {
                 POD_PID,
                 DcMotorSimple.Direction.REVERSE,
                 DcMotorSimple.Direction.REVERSE,
-                Math.toRadians(55),
+                4.5,
                 new Pose(-HALF_LENGTH, HALF_WIDTH),
-                0.0,
-                3.3,
+                0.092,
+                3.137,
                 false
         );
     }
@@ -116,8 +116,8 @@ public class Constants {
                 DcMotorSimple.Direction.FORWARD,
                 Math.toRadians(353.1),
                 new Pose(-HALF_LENGTH, -HALF_WIDTH),
-                0.0,
-                3.3,
+                0.037,
+                3.186,
                 false
         );
     }
