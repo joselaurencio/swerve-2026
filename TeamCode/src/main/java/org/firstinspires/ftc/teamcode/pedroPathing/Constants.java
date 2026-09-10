@@ -26,7 +26,7 @@ public class Constants {
     // Starting values for steering PID
     private static final PIDFCoefficients POD_PID =
 //            new PIDFCoefficients(0.3, 0, 0.005, 0);
-                new PIDFCoefficients(.08,0,0.005,0);
+                new PIDFCoefficients(.001,0,0.0005,0);
 
     public static FollowerConstants followerConstants = new FollowerConstants()
             // Need to update these after tuning
@@ -52,9 +52,7 @@ public class Constants {
     public static SwerveConstants swerveConstants = new SwerveConstants()
             .maxPower(1)
             // Keep this while tuning the pods
-            .zeroPowerBehavior(
-                    SwerveConstants.ZeroPowerBehavior.IGNORE_ANGLE_CHANGES
-            );
+            .zeroPowerBehavior(SwerveConstants.ZeroPowerBehavior.IGNORE_ANGLE_CHANGES);
 
     private static CoaxialPod leftFront(HardwareMap hardwareMap) {
         return new CoaxialPod(
@@ -99,7 +97,7 @@ public class Constants {
                 POD_PID,
                 DcMotorSimple.Direction.REVERSE,
                 DcMotorSimple.Direction.REVERSE,
-                0.0,
+                Math.toRadians(55),
                 new Pose(-HALF_LENGTH, HALF_WIDTH),
                 0.0,
                 3.3,
@@ -116,7 +114,7 @@ public class Constants {
                 POD_PID,
                 DcMotorSimple.Direction.FORWARD,
                 DcMotorSimple.Direction.FORWARD,
-                0.0,
+                Math.toRadians(353.1),
                 new Pose(-HALF_LENGTH, -HALF_WIDTH),
                 0.0,
                 3.3,

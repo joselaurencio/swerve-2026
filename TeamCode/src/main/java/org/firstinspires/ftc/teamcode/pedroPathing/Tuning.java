@@ -1427,60 +1427,49 @@ class Circle extends OpMode {
  * @author Kabir Goyal
  */
 class AnalogMinMaxTuner extends OpMode {
-    //populate the below with your names for the servos and encoders
-    public String[] encoderNames = {"leftFrontEncoder", "rightFrontEncoder", "leftBackEncoder", "rightBackEncoder"};
+
+    // Only tuning the left-back pod
+    public String[] encoderNames = {"leftBackEncoder"};
     public AnalogInput[] encoders = new AnalogInput[encoderNames.length];
     public double[] minVoltages = new double[encoderNames.length];
     public double[] maxVoltages = new double[encoderNames.length];
 
-    public List<LynxModule> lynxModules; //js to improve loop times a bit yk
-
-    public void start() {
-    }
-
-    @Override
-    public void init_loop() {
-        telemetryM.debug("Press START. Then, Spin each pod slowly for 4 to 5 full rotations.\n" +
-                "The OpMode will keep track of the min and max voltages seen so far and print them to telemetry.");
-        telemetryM.update(telemetry);
-    }
+    public List<LynxModule> lynxModules;
 
     @Override
     public void init() {
         lynxModules = hardwareMap.getAll(LynxModule.class);
+
         for (LynxModule hub : lynxModules) {
             hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
         }
 
-        for (int i = 0; i < encoders.length; i++)  {
+        for (int i = 0; i < encoders.length; i++) {
             encoders[i] = hardwareMap.get(AnalogInput.class, encoderNames[i]);
-            minVoltages[i] = 5; //bigger value than should ever be read
+            minVoltages[i] = 5.0;
+            maxVoltages[i] = 0.0;
         }
+
+        telemetry.addLine("LEFT BACK ANALOG MIN/MAX TUNER");
+        telemetry.addLine("Press START, then slowly spin the LEFT BACK pod.");
+        telemetry.update();
     }
 
-    /**
-     * This runs the OpMode, updating the Follower as well as printing out the debug statements to
-     * the Telemetry, as well as the FTC Dashboard.
-     */
     @Override
     public void loop() {
         for (LynxModule hub : lynxModules) {
             hub.clearBulkCache();
         }
 
-        telemetryM.debug("Spin each pod slowly for 4 to 5 full rotations.\n" +
-                "The OpMode will keep track of the min and max voltages seen so far and print them to telemetry.\n\n");
+        double currentVoltage = encoders[0].getVoltage();
 
-        for (int i = 0; i < encoders.length; i++) {
-            double currentVoltage = encoders[i].getVoltage();
-            minVoltages[i] = Math.min(minVoltages[i], currentVoltage);
-            maxVoltages[i] = Math.max(maxVoltages[i], currentVoltage);
-            telemetryM.addData(encoderNames[i] + "min value:", minVoltages[i]);
-            telemetryM.addData(encoderNames[i] + "max value:", maxVoltages[i]);
-            telemetryM.addLine("");
-        }
+        minVoltages[0] = Math.min(minVoltages[0], currentVoltage);
+        maxVoltages[0] = Math.max(maxVoltages[0], currentVoltage);
 
-        telemetryM.update();
+        telemetry.addData("CURRENT VOLTAGE", currentVoltage);
+        telemetry.addData("MIN VOLTAGE", minVoltages[0]);
+        telemetry.addData("MAX VOLTAGE", maxVoltages[0]);
+        telemetry.update();
     }
 }
 

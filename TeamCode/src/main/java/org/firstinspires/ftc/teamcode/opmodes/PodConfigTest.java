@@ -8,8 +8,6 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 
 /**
- * PURE HARDWARE VERIFICATION -- no Pedro, no kinematics, no closed loop.
- *
  * CONTROLS
  *   A / B / X / Y  hold to spin that pod's DRIVE motor.
  *                  Pressing one also makes it the ACTIVE pod for servo testing.
@@ -23,26 +21,6 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
  *   Dpad up/down   drive motor power
  *   Dpad left/rt   servo power cap
  *   Back           reset the recorded voltage ranges
- *
- * The RAW INPUT block in telemetry shows what the gamepad is actually sending.
- * If you are holding a trigger and RT stays 0.00, your triggers are not being
- * reported -- on a Logitech F310 check the D/X switch on the back is set to X.
- *
- * PUT THE ROBOT ON BLOCKS.
- *
- * WHAT TO LOOK FOR
- *   1. Correct wheel spins for each face button. If not, motor names are swapped.
- *   2. Drive ticks count up while spinning. If stuck at 0, encoder cable is off.
- *   3. Triggers rotate the ACTIVE pod, and THAT SAME POD's voltage changes.
- *      If the servo moves but a DIFFERENT pod's voltage changes, the servo,
- *      motor and encoder are not all wired to the same physical pod. Fix the
- *      harness now -- during Swerve Offsets Test this looks like a bad offset
- *      and you will chase it for an hour.
- *   4. Sweep each pod a few full turns. The recorded range should land near
- *      0.00 - 3.20 V and the wrap counter should climb. A range that barely
- *      moves means a dead analog channel, most likely the joiner board pairing.
- *
- * Missing or misnamed devices do NOT crash init -- they are named in telemetry.
  */
 @TeleOp(name = "Pod Config Test", group = "Diagnostics")
 public class PodConfigTest extends OpMode {
