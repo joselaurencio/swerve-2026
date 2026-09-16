@@ -1553,7 +1553,7 @@ class SwerveOffsetsTest extends OpMode {
             debugStringEnabled = !debugStringEnabled;
         }
 
-        follower.setTeleOpDrive(0.9, 0, 0, true);
+        follower.setTeleOpDrive(0.2, 0, 0, true);
         follower.update();
 
         if (debugStringEnabled) {

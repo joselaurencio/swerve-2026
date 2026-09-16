@@ -63,7 +63,7 @@ public class Constants {
                 POD_PID,
                 DcMotorSimple.Direction.FORWARD,
                 DcMotorSimple.Direction.FORWARD,
-                0.0, // offset
+                0.8, // offset
                 new Pose(HALF_LENGTH, HALF_WIDTH),
                 0.091,
                 3.13,
@@ -80,7 +80,7 @@ public class Constants {
                 POD_PID,
                 DcMotorSimple.Direction.FORWARD,
                 DcMotorSimple.Direction.REVERSE,
-                0.0,
+                0.8,
                 new Pose(HALF_LENGTH, -HALF_WIDTH),
                 0.0,
                 3.3,
@@ -97,7 +97,7 @@ public class Constants {
                 POD_PID,
                 DcMotorSimple.Direction.REVERSE,
                 DcMotorSimple.Direction.REVERSE,
-                4.5,
+                -.8,
                 new Pose(-HALF_LENGTH, HALF_WIDTH),
                 0.092,
                 3.137,
